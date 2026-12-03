@@ -1,8 +1,7 @@
 import { birds } from './birds.js';
-import { blackjack } from './blackjack.js';
 import { flags, normalize, readImageDeck } from './decks.js?v=3';
 
-const decks = [blackjack, flags, birds];
+const decks = [birds, flags];
 const storageKey = 'jordanb-study-v1';
 const day = 86_400_000;
 const $ = id => document.getElementById(id);
