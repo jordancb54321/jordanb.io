@@ -1,0 +1,45 @@
+.study { max-width: 780px; padding-block: 3rem 5rem; }
+.study h1 { font-size: clamp(2.75rem, 9vw, 5rem); }
+.settings { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+.settings label { display: grid; gap: .3rem; flex: 1 1 15rem; min-width: 0; }
+.study select, .study input {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  padding: .65rem;
+  max-width: 100%;
+}
+.study-card { margin-top: 1.25rem; padding: clamp(1rem, 5vw, 2.5rem); }
+.study-card h2 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin-block: .5rem 1rem; }
+#answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: 1rem; }
+#answers:empty { display: none; }
+#answers .button { width: 100%; white-space: normal; color: var(--text); }
+#answers .button-primary { color: white; }
+#answers input { width: 100%; min-width: 0; }
+#answers button[data-result] { border: 2px solid currentColor; }
+#answers button[data-result="incorrect"] { text-decoration: line-through; }
+.flag { display: block; width: min(100%, 240px); height: auto; border: 1px solid var(--line); }
+.flag-choice img { max-width: 150px; }
+.playing-table { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.playing-table p { margin: 0 0 .4rem; }
+.playing-cards { display: flex; gap: .4rem; }
+.playing-card {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 4.4rem;
+  background: #fff;
+  color: #14261e;
+  border: 1px solid #b4bdb8;
+  border-radius: .5rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.playing-card.red { color: #a11e33; }
+.import-deck { margin-top: 1.5rem; }
+.import-deck summary { cursor: pointer; margin-bottom: .75rem; }
+.import-deck label { display: block; margin-bottom: .4rem; }
+#feedback:empty, #import-status:empty { display: none; }
+.study [hidden] { display: none; }
