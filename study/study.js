@@ -78,7 +78,8 @@ function chooseCard(focus = false) {
   $('prompt').replaceChildren();
   if (card.hand) $('prompt').append(showHand(card.hand));
   if (card.image) $('prompt').append(image(card.image, deck === flags ? 'Flag to identify' : 'Image to identify'));
-  $('feedback').textContent = '';
+  $('feedback').replaceChildren();
+  delete $('feedback').dataset.result;
   answers.replaceChildren();
   next.hidden = true;
   active = true;
@@ -93,14 +94,63 @@ function renderTyping() {
   input.required = true;
   input.placeholder = deck === flags ? 'Type a country' : 'Type a name';
   input.setAttribute('aria-label', input.placeholder);
-  input.setAttribute('list', 'answer-suggestions');
   input.autocomplete = 'off';
-  const suggestions = node('datalist');
-  suggestions.id = 'answer-suggestions';
-  for (const name of mode.suggestions) suggestions.append(new Option(name));
+  input.autocapitalize = 'off';
+  input.spellcheck = false;
+  input.setAttribute('aria-describedby', 'completion-hint');
+
+  const field = node('div', '', 'completion-field');
+  const preview = node('div', '', 'completion-preview');
+  preview.setAttribute('aria-hidden', 'true');
+  const prefix = node('span', '', 'completion-prefix');
+  const suffix = node('span');
+  preview.append(prefix, suffix);
+  field.append(preview, input);
+
+  const hint = node('p', 'Tab or right arrow to complete', 'completion-hint');
+  hint.id = 'completion-hint';
+  const accept = node('button', 'Use suggestion', 'button button-secondary accept-completion');
+  accept.type = 'button';
+  accept.hidden = true;
   const submit = node('button', 'Check answer', 'button button-primary');
   submit.type = 'submit';
-  answers.append(input, suggestions, submit);
+  answers.append(field, hint, accept, submit);
+  let suggestion;
+
+  const fold = text => text.normalize('NFD').replace(/\p{Mark}/gu, '').toLowerCase();
+  function updateSuggestion() {
+    const value = input.value;
+    const atEnd = input.selectionStart === value.length && input.selectionEnd === value.length;
+    const query = fold(value);
+    suggestion = query.trim() && atEnd && !mode.suggestions.some(name => fold(name) === query)
+      ? mode.suggestions.find(name => fold(name).startsWith(query))
+      : undefined;
+    prefix.textContent = value;
+    suffix.textContent = suggestion ? suggestion.slice(value.length) : '';
+    preview.scrollLeft = input.scrollLeft;
+    accept.hidden = !suggestion;
+    if (suggestion) accept.setAttribute('aria-label', 'Use suggestion: ' + suggestion);
+  }
+
+  function complete() {
+    if (!suggestion) return;
+    input.value = suggestion;
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+    updateSuggestion();
+  }
+
+  for (const event of ['input', 'select', 'click', 'keyup', 'scroll']) {
+    input.addEventListener(event, updateSuggestion);
+  }
+  input.addEventListener('keydown', event => {
+    if (suggestion && !event.isComposing && !event.shiftKey && !event.ctrlKey &&
+        !event.altKey && !event.metaKey && ['Tab', 'ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      complete();
+    }
+  });
+  accept.addEventListener('click', complete);
 }
 
 function renderChoices() {
@@ -145,12 +195,24 @@ function grade(guess) {
       control.querySelector('img').alt = alt;
     }
   }
+  const feedback = $('feedback');
+  feedback.dataset.result = correct ? 'correct' : 'incorrect';
+  const icon = node('span', correct ? '✓' : '✕', 'result-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  const title = node('strong', correct ? 'Correct!' : 'Incorrect');
+  const detail = node('span', correct ? card.answer : 'Correct answer: ' + card.answer);
   if (mode.id === 'reverse') {
     const buttons = [...answers.querySelectorAll('button')];
     const position = buttons.findIndex(button => button.value === card.answer) + 1;
-    $('feedback').textContent = (correct ? 'Correct. ' : 'Incorrect. ') + 'Flag ' + position + ' is ' + card.answer + '.';
-  } else {
-    $('feedback').textContent = (correct ? 'Correct. ' : 'Incorrect. ') + 'Answer: ' + card.answer + '.';
+    detail.textContent = 'Flag ' + position + ' is ' + card.answer + '.';
+  }
+  const message = node('div', '', 'result-message');
+  message.append(title, detail);
+  feedback.replaceChildren(icon, message);
+  const preview = answers.querySelector('.completion-preview');
+  if (preview) {
+    preview.hidden = true;
+    answers.querySelector('.accept-completion').hidden = true;
   }
   next.hidden = false;
   next.focus();
@@ -197,3 +259,36 @@ $('file').addEventListener('change', async event => {
   }
 });
 selectDeck();
+
+const study = $('main');
+const fullscreen = $('fullscreen');
+
+function updateFullscreen() {
+  const expanded = document.fullscreenElement === study || document.body.classList.contains('study-expanded');
+  fullscreen.textContent = expanded ? 'Exit fullscreen' : 'Fullscreen';
+  fullscreen.setAttribute('aria-pressed', String(expanded));
+}
+
+fullscreen.addEventListener('click', async () => {
+  if (document.fullscreenElement === study) {
+    await document.exitFullscreen();
+  } else if (document.body.classList.contains('study-expanded')) {
+    document.body.classList.remove('study-expanded');
+  } else {
+    try {
+      await study.requestFullscreen();
+    } catch {
+      document.body.classList.add('study-expanded');
+    }
+  }
+  updateFullscreen();
+});
+document.addEventListener('fullscreenchange', updateFullscreen);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('study-expanded')) {
+    document.body.classList.remove('study-expanded');
+    updateFullscreen();
+    fullscreen.focus();
+  }
+});
+updateFullscreen();

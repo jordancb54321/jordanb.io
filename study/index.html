@@ -30,7 +30,10 @@
     </div>
   </header>
   <main class="wrap study" id="main">
-    <h1>Study Cards</h1>
+    <div class="study-heading">
+      <h1>Study Cards</h1>
+      <button class="button button-secondary" id="fullscreen" type="button">Fullscreen</button>
+    </div>
     <div class="settings">
       <label>Deck <select id="deck"></select></label>
       <label>Mode <select id="mode"></select></label>
@@ -41,7 +44,7 @@
       <h2 id="question" tabindex="-1">Loading cards…</h2>
       <div id="prompt"></div>
       <form id="answers"></form>
-      <p id="feedback" role="status"></p>
+      <div id="feedback" role="status" aria-atomic="true"></div>
       <button id="next" class="button button-primary" type="button" hidden>Next card</button>
     </section>
     <details class="import-deck">
