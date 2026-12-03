@@ -306,3 +306,21 @@ document.addEventListener('keydown', event => {
   }
 });
 updateFullscreen();
+
+const welcome = $('study-welcome');
+const welcomeKey = 'jordanb-study-welcome-seen';
+let welcomeSeen = false;
+try {
+  welcomeSeen = localStorage.getItem(welcomeKey) === 'yes';
+} catch {
+  // The welcome can still be dismissed when storage is unavailable.
+}
+welcome.addEventListener('close', () => {
+  try {
+    localStorage.setItem(welcomeKey, 'yes');
+  } catch {
+    // Dismissal applies to the current visit.
+  }
+  $('question').focus();
+});
+if (!welcomeSeen && typeof welcome.showModal === 'function') welcome.showModal();

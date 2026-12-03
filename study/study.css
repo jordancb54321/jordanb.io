@@ -179,3 +179,16 @@ body.study-expanded { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 #photo-credit:empty { display: none; }
+
+#study-welcome {
+  width: min(30rem, calc(100% - 2rem));
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+#study-welcome::backdrop { background: rgb(12 18 15 / 65%); }
+#study-welcome h2 { font-size: clamp(1.5rem, 6vw, 2rem); margin: 0; }
+#study-welcome .button { min-height: 44px; }
