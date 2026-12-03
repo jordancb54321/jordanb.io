@@ -1,7 +1,8 @@
+import { birds } from './birds.js';
 import { blackjack } from './blackjack.js';
-import { flags, normalize, readImageDeck } from './decks.js';
+import { flags, normalize, readImageDeck } from './decks.js?v=3';
 
-const decks = [blackjack, flags];
+const decks = [blackjack, flags, birds];
 const storageKey = 'jordanb-study-v1';
 const day = 86_400_000;
 const $ = id => document.getElementById(id);
@@ -77,9 +78,14 @@ function chooseCard(focus = false) {
   $('question').textContent = card.question ?? mode.question;
   $('prompt').replaceChildren();
   if (card.hand) $('prompt').append(showHand(card.hand));
-  if (card.image) $('prompt').append(image(card.image, deck === flags ? 'Flag to identify' : 'Image to identify'));
+  if (card.image) {
+    const photo = image(card.image, deck === flags ? 'Flag to identify' : 'Image to identify');
+    if (card.photo) photo.classList.add('bird-photo');
+    $('prompt').append(photo);
+  }
   $('feedback').replaceChildren();
   delete $('feedback').dataset.result;
+  $('photo-credit').replaceChildren();
   answers.replaceChildren();
   next.hidden = true;
   active = true;
@@ -92,7 +98,7 @@ function renderTyping() {
   const input = node('input');
   input.name = 'guess';
   input.required = true;
-  input.placeholder = deck === flags ? 'Type a country' : 'Type a name';
+  input.placeholder = deck === flags ? 'Type a country' : deck === birds ? 'Type a bird name' : 'Type a name';
   input.setAttribute('aria-label', input.placeholder);
   input.autocomplete = 'off';
   input.autocapitalize = 'off';
@@ -209,6 +215,15 @@ function grade(guess) {
   const message = node('div', '', 'result-message');
   message.append(title, detail);
   feedback.replaceChildren(icon, message);
+  if (card.photo) {
+    const { scientific, credit, source, license, licenseUrl } = card.photo;
+    const species = node('i', scientific);
+    const photoLink = node('a', 'Original photo');
+    photoLink.href = source;
+    const licenseLink = node('a', license);
+    licenseLink.href = licenseUrl;
+    $('photo-credit').append(species, ' · ', credit, ' · ', photoLink, ' · ', licenseLink, ' · Resized');
+  }
   const preview = answers.querySelector('.completion-preview');
   if (preview) {
     preview.hidden = true;

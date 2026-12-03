@@ -165,3 +165,17 @@ body.study-expanded { overflow: hidden; }
   .study-card h2 { line-height: 1.2; }
   #next { width: 100%; }
 }
+
+#prompt > .bird-photo {
+  width: auto;
+  max-width: 100%;
+  max-height: min(45vh, 380px);
+  border-radius: .65rem;
+}
+#photo-credit {
+  margin: .75rem 0 0;
+  color: var(--muted);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+#photo-credit:empty { display: none; }

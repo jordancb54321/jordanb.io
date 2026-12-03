@@ -8,14 +8,14 @@ const entries = countries.map(([id, name]) => ({
 
 const similarFlags = ['id mc', 'td ro', 'nl lu', 'au nz', 'no sj', 'fi ax', 'fr bl mf', 'gb sh'].map(group => group.split(' '));
 
-export function imageDeck(id, name, items, { reverse = false, description = '' } = {}) {
+export function imageDeck(id, name, items, { reverse = false, description = '', question = 'What’s the name?' } = {}) {
   const list = items.map(item => item.name).sort((a, b) => a.localeCompare(b));
   const names = items.map(item => ({ id: item.id, label: item.name }));
   const images = items.map(item => ({ id: item.id, label: item.name, image: item.image }));
-  const cards = items.map(item => ({ id: item.id, image: item.image, answer: item.name }));
+  const cards = items.map(item => ({ id: item.id, image: item.image, answer: item.name, photo: item.photo }));
   const modes = [
-    { id: 'identify', name: 'Pick the name', question: 'What’s the name?', cards, choices: names },
-    { id: 'type', name: 'Type the name', question: 'What’s the name?', cards, suggestions: list },
+    { id: 'identify', name: 'Pick the name', question, cards, choices: names },
+    { id: 'type', name: 'Type the name', question, cards, suggestions: list },
   ];
 
   if (reverse) {
