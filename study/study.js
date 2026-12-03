@@ -14,6 +14,9 @@ let deck;
 let mode;
 let card;
 let active = false;
+let remaining = [];
+let correctCount = 0;
+let roundComplete = false;
 
 try {
   reviews = JSON.parse(localStorage.getItem(storageKey)) ?? {};
@@ -65,15 +68,8 @@ function showHand(hand) {
 }
 
 function chooseCard(focus = false) {
-  const now = Date.now();
-  const others = mode.cards.filter(item => item !== card);
-  const candidates = others.length ? others : mode.cards;
-  const due = mode.cards.filter(item => (reviews[reviewKey(item)]?.due ?? 0) <= now);
-  const ready = shuffle(candidates.filter(item => due.includes(item)));
-  const overdue = ready.filter(item => reviews[reviewKey(item)]);
-  const earliest = (a, b) => reviews[reviewKey(a)].due - reviews[reviewKey(b)].due;
-  card = overdue.sort(earliest)[0] ?? ready[0] ?? shuffle(candidates).sort(earliest)[0];
-  $('progress').textContent = due.length ? due.length + ' ready to review' : 'Practice ahead';
+  card = remaining.shift();
+  $('progress').textContent = 'Card ' + (mode.cards.length - remaining.length) + ' of ' + mode.cards.length;
   $('question').textContent = card.question ?? mode.question;
   $('prompt').replaceChildren();
   if (card.hand) $('prompt').append(showHand(card.hand));
@@ -183,6 +179,7 @@ function grade(guess) {
   if (!active || !normalize(guess)) return;
   active = false;
   const correct = normalize(guess) === normalize(card.answer);
+  if (correct) correctCount += 1;
   const key = reviewKey(card);
   const days = correct ? Math.min(180, (reviews[key]?.days || 0.5) * 2) : 0;
   reviews[key] = { days, due: Date.now() + (correct ? days * day : 60_000) };
@@ -228,14 +225,38 @@ function grade(guess) {
     preview.hidden = true;
     answers.querySelector('.accept-completion').hidden = true;
   }
+  next.textContent = remaining.length ? 'Next card' : 'See score';
   next.hidden = false;
   next.focus();
 }
 
+function startRound(focus = false) {
+  const now = Date.now();
+  const reviewTime = item => reviews[reviewKey(item)]?.due ?? now;
+  remaining = shuffle(mode.cards).sort((a, b) => reviewTime(a) - reviewTime(b));
+  correctCount = 0;
+  roundComplete = false;
+  chooseCard(focus);
+}
+
+function showScore() {
+  roundComplete = true;
+  $('progress').textContent = deck.name;
+  $('question').textContent = 'Deck complete';
+  const score = node('p', correctCount + '/' + mode.cards.length, 'round-score');
+  const summary = node('p', correctCount + ' correct out of ' + mode.cards.length + ' cards');
+  $('prompt').replaceChildren(score, summary);
+  answers.replaceChildren();
+  $('feedback').replaceChildren();
+  delete $('feedback').dataset.result;
+  $('photo-credit').replaceChildren();
+  next.textContent = 'Study again';
+  $('question').focus();
+}
+
 function selectMode() {
   mode = deck.modes[modeSelect.selectedIndex];
-  card = undefined;
-  chooseCard();
+  startRound();
 }
 
 function selectDeck() {
@@ -248,7 +269,11 @@ function selectDeck() {
 deckSelect.replaceChildren(...decks.map(item => new Option(item.name)));
 deckSelect.addEventListener('change', selectDeck);
 modeSelect.addEventListener('change', selectMode);
-next.addEventListener('click', () => chooseCard(true));
+next.addEventListener('click', () => {
+  if (roundComplete) startRound(true);
+  else if (remaining.length) chooseCard(true);
+  else showScore();
+});
 answers.addEventListener('submit', event => {
   event.preventDefault();
   if (mode.suggestions) grade(answers.elements.guess.value);

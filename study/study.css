@@ -192,3 +192,10 @@ body.study-expanded { overflow: hidden; }
 #study-welcome::backdrop { background: rgb(12 18 15 / 65%); }
 #study-welcome h2 { font-size: clamp(1.5rem, 6vw, 2rem); margin: 0; }
 #study-welcome .button { min-height: 44px; }
+
+.round-score {
+  margin: .25rem 0;
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
