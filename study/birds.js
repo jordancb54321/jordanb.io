@@ -1,4 +1,4 @@
-import birdPhotos from './bird-photos.js';
+import birdPhotos from './bird-photos.js?v=2';
 import { imageDeck } from './decks.js?v=3';
 
 export const birds = imageDeck('san-lameer-birds', 'Birds of San Lameer', birdPhotos, {

@@ -225,3 +225,13 @@ body.study-expanded { overflow: hidden; }
   .study { padding-top: .65rem; }
   .study-heading .button { font-size: .9rem; padding: .45rem .65rem; }
 }
+
+
+.suggestion-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: .5rem;
+}
+#answers .suggestion-controls .accept-completion { flex: 1; }
+#answers .suggestion-controls button:last-child { width: auto; }
+.field-mark { margin-top: .4rem; }

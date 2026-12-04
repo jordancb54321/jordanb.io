@@ -1,4 +1,4 @@
-import { birds } from './birds.js';
+import { birds } from './birds.js?v=2';
 import { flags, normalize, readImageDeck } from './decks.js?v=3';
 
 const decks = [birds, flags];
@@ -122,30 +122,57 @@ function renderTyping() {
   preview.append(prefix, suffix);
   field.append(preview, input);
 
-  const hint = node('p', 'Tab or right arrow to complete', 'completion-hint');
+  const hint = node('p', 'Type part of a name. Tap a suggestion or press Tab to use it.', 'completion-hint');
   hint.id = 'completion-hint';
-  const accept = node('button', 'Use suggestion', 'button button-secondary accept-completion');
+  const controls = node('div', '', 'suggestion-controls');
+  controls.hidden = true;
+  const accept = node('button', '', 'button button-secondary accept-completion');
   accept.type = 'button';
-  accept.hidden = true;
+  const another = node('button', 'Next match', 'button button-secondary');
+  another.type = 'button';
+  controls.append(accept, another);
   const submit = node('button', 'Check answer', 'button button-primary');
   submit.type = 'submit';
-  answers.append(field, hint, accept, submit);
+  answers.append(field, hint, controls, submit);
+
+  const names = mode.suggestions.map(name => ({ name, key: normalize(name) }));
+  let previousQuery;
+  let matches = [];
+  let index = 0;
   let suggestion;
 
-  const fold = text => text.normalize('NFD').replace(/\p{Mark}/gu, '').toLowerCase();
   function updateSuggestion() {
     const value = input.value;
     const atEnd = input.selectionStart === value.length && input.selectionEnd === value.length;
-    const query = fold(value);
-    suggestion = query.trim() && atEnd && !mode.suggestions.some(name => fold(name) === query)
-      ? mode.suggestions.find(name => fold(name).startsWith(query))
-      : undefined;
+    const query = atEnd ? normalize(value) : '';
+    if (query !== previousQuery) {
+      previousQuery = query;
+      index = 0;
+      matches = [];
+      if (query && !names.some(item => item.key === query)) {
+        const tokens = query.split(' ');
+        const prefixes = names.filter(item => item.key.startsWith(query));
+        const partials = names.filter(item => !item.key.startsWith(query) &&
+          tokens.every(token => item.key.split(' ').some(word => word.startsWith(token))));
+        matches = prefixes.concat(partials);
+      }
+    }
+    suggestion = matches[index]?.name;
     prefix.textContent = value;
-    suffix.textContent = suggestion ? suggestion.slice(value.length) : '';
+    const literalPrefix = suggestion?.toLowerCase().startsWith(value.toLowerCase());
+    suffix.textContent = literalPrefix ? suggestion.slice(value.length) : '';
     preview.scrollLeft = input.scrollLeft;
-    accept.hidden = !suggestion;
-    if (suggestion) accept.setAttribute('aria-label', 'Use suggestion: ' + suggestion);
+    controls.hidden = !suggestion;
+    another.hidden = matches.length < 2;
+    accept.textContent = suggestion || '';
+    accept.setAttribute('aria-label', 'Use suggestion: ' + (suggestion || ''));
   }
+
+  function cycle(direction) {
+    index = (index + direction + matches.length) % matches.length;
+    updateSuggestion();
+  }
+  another.addEventListener('click', () => cycle(1));
 
   function complete() {
     if (!suggestion) return;
@@ -159,6 +186,11 @@ function renderTyping() {
     input.addEventListener(event, updateSuggestion);
   }
   input.addEventListener('keydown', event => {
+    if (!event.isComposing && matches.length > 1 && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      cycle(event.key === 'ArrowDown' ? 1 : -1);
+      return;
+    }
     if (suggestion && !event.isComposing && !event.shiftKey && !event.ctrlKey &&
         !event.altKey && !event.metaKey && ['Tab', 'ArrowRight'].includes(event.key)) {
       event.preventDefault();
@@ -227,6 +259,7 @@ function grade(guess) {
   feedback.replaceChildren(icon, message);
   if (card.photo) {
     const { scientific, credit, source, license, licenseUrl } = card.photo;
+    message.append(node('span', card.photo.fieldMark, 'field-mark'));
     const species = node('i', scientific);
     const photoLink = node('a', 'Original photo');
     photoLink.href = source;
@@ -237,7 +270,8 @@ function grade(guess) {
   const preview = answers.querySelector('.completion-preview');
   if (preview) {
     preview.hidden = true;
-    answers.querySelector('.accept-completion').hidden = true;
+    answers.querySelector('.suggestion-controls').hidden = true;
+    answers.querySelector('.completion-hint').hidden = true;
   }
   next.textContent = remaining.length ? 'Next card' : 'See score';
   next.hidden = false;
