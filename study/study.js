@@ -15,6 +15,7 @@ let mode;
 let card;
 let active = false;
 let remaining = [];
+let roundSize = 0;
 let correctCount = 0;
 let roundComplete = false;
 
@@ -69,14 +70,27 @@ function showHand(hand) {
 
 function chooseCard(focus = false) {
   card = remaining.shift();
-  $('progress').textContent = 'Card ' + (mode.cards.length - remaining.length) + ' of ' + mode.cards.length;
+  $('progress').textContent = 'Card ' + (roundSize - remaining.length) + ' of ' + roundSize;
   $('question').textContent = card.question ?? mode.question;
   $('prompt').replaceChildren();
   if (card.hand) $('prompt').append(showHand(card.hand));
   if (card.image) {
     const photo = image(card.image, deck === flags ? 'Flag to identify' : 'Image to identify');
-    if (card.photo) photo.classList.add('bird-photo');
-    $('prompt').append(photo);
+    if (card.photo) {
+      const enlarge = node('button', '', 'photo-button');
+      enlarge.type = 'button';
+      enlarge.setAttribute('aria-label', 'Enlarge bird photo');
+      const label = node('span', 'Enlarge', 'enlarge-label');
+      enlarge.append(photo, label);
+      enlarge.addEventListener('click', () => {
+        const viewer = $('photo-view');
+        viewer.querySelector('img').src = card.image;
+        viewer.showModal();
+      });
+      $('prompt').append(enlarge);
+    } else {
+      $('prompt').append(photo);
+    }
   }
   $('feedback').replaceChildren();
   delete $('feedback').dataset.result;
@@ -234,6 +248,8 @@ function startRound(focus = false) {
   const now = Date.now();
   const reviewTime = item => reviews[reviewKey(item)]?.due ?? now;
   remaining = shuffle(mode.cards).sort((a, b) => reviewTime(a) - reviewTime(b));
+  if (deck === birds && $('length').value === '10') remaining = remaining.slice(0, 10);
+  roundSize = remaining.length;
   correctCount = 0;
   roundComplete = false;
   chooseCard(focus);
@@ -242,9 +258,9 @@ function startRound(focus = false) {
 function showScore() {
   roundComplete = true;
   $('progress').textContent = deck.name;
-  $('question').textContent = 'Deck complete';
-  const score = node('p', correctCount + '/' + mode.cards.length, 'round-score');
-  const summary = node('p', correctCount + ' correct out of ' + mode.cards.length + ' cards');
+  $('question').textContent = 'Round complete';
+  const score = node('p', correctCount + '/' + roundSize, 'round-score');
+  const summary = node('p', correctCount + ' correct out of ' + roundSize + ' cards');
   $('prompt').replaceChildren(score, summary);
   answers.replaceChildren();
   $('feedback').replaceChildren();
@@ -262,6 +278,8 @@ function selectMode() {
 function selectDeck() {
   deck = decks[deckSelect.selectedIndex];
   modeSelect.replaceChildren(...deck.modes.map(item => new Option(item.name)));
+  $('deck-title').textContent = deck.name;
+  $('length-label').hidden = deck !== birds;
   $('rules').textContent = deck.description;
   selectMode();
 }
@@ -269,6 +287,7 @@ function selectDeck() {
 deckSelect.replaceChildren(...decks.map(item => new Option(item.name)));
 deckSelect.addEventListener('change', selectDeck);
 modeSelect.addEventListener('change', selectMode);
+$('length').addEventListener('change', () => startRound());
 next.addEventListener('click', () => {
   if (roundComplete) startRound(true);
   else if (remaining.length) chooseCard(true);
