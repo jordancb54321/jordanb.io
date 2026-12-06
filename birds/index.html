@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice bird identification with spaced-repetition flashcards.">
+  <title>Birds of San Lameer | Study Cards</title>
+  <script src="/theme.js"></script>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/study/study.css?v=6">
+  <script type="module" src="/study/study.js?v=8"></script>
+</head>
+<body data-bird-quiz>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-identity">
+        <a class="brand-name" href="/">Jordan Betts</a>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden>Dark theme</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap study" id="main">
+    <div class="study-heading">
+      <h1 id="deck-title">Birds of San Lameer</h1>
+      <button class="button button-secondary" id="fullscreen" type="button">Fullscreen</button>
+    </div>
+    <section class="card study-card" aria-labelledby="question">
+      <p class="panel-label" id="progress"></p>
+      <h2 id="question" tabindex="-1">Loading cards…</h2>
+      <div id="prompt"></div>
+      <form id="answers"></form>
+      <div id="feedback" role="status" aria-atomic="true"></div>
+      <button id="next" class="button button-primary" type="button" hidden>Next card</button>
+      <p id="photo-credit"></p>
+    </section>
+    <details class="practice-settings">
+      <summary>Practice settings</summary>
+    <div class="settings">
+      <label>Mode <select id="mode"></select></label>
+      <label id="length-label">Round <select id="length"><option value="all" selected>All birds</option><option value="10">10 birds</option></select></label>
+    </div>
+    <p id="rules"></p>
+    </details>
+    <dialog id="photo-view" aria-label="Enlarged bird photograph">
+      <form method="dialog"><button class="button button-secondary" autofocus>Close photo</button></form>
+      <img alt="Bird to identify">
+    </dialog>
+    <dialog id="study-welcome" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">Birds of San Lameer</h2>
+      <p>Can you name every bird in this deck? Look at each photo and tap a name. You’ll see the answer after each guess and your score at the end.</p>
+      <p>Open <strong>Practice settings</strong> to try a shorter 10-bird round or type the bird names.</p>
+      <form method="dialog">
+        <button class="button button-primary" autofocus>Start studying</button>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

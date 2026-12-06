@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice bird identification and country flags with spaced-repetition flashcards.">
-  <title>Birds of San Lameer | Study Cards</title>
+  <meta name="description" content="Practice country flags with spaced-repetition flashcards.">
+  <title>Country Flags | Study Cards</title>
   <script src="/theme.js"></script>
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="./study.css?v=6">
-  <script type="module" src="./study.js?v=7"></script>
+  <link rel="stylesheet" href="/study/study.css?v=6">
+  <script type="module" src="/study/study.js?v=8"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,7 +24,7 @@
   </header>
   <main class="wrap study" id="main">
     <div class="study-heading">
-      <h1 id="deck-title">Birds of San Lameer</h1>
+      <h1 id="deck-title">Country flags</h1>
       <button class="button button-secondary" id="fullscreen" type="button">Fullscreen</button>
     </div>
     <section class="card study-card" aria-labelledby="question">
@@ -41,7 +41,6 @@
     <div class="settings">
       <label>Deck <select id="deck"></select></label>
       <label>Mode <select id="mode"></select></label>
-      <label id="length-label">Round <select id="length"><option value="all" selected>All 81 birds</option><option value="10">10 birds</option></select></label>
     </div>
     <p id="rules"></p>
     <details class="import-deck">
@@ -51,14 +50,10 @@
       <p id="import-status" role="status"></p>
     </details>
     </details>
-    <dialog id="photo-view" aria-label="Enlarged bird photograph">
-      <form method="dialog"><button class="button button-secondary" autofocus>Close photo</button></form>
-      <img alt="Bird to identify">
-    </dialog>
     <dialog id="study-welcome" aria-labelledby="welcome-title">
-      <h2 id="welcome-title">Birds of San Lameer</h2>
-      <p>Can you name all 81 birds from the San Lameer poster? Look at each photo and tap a name. You’ll see the answer after each guess and your score at the end.</p>
-      <p>Open <strong>Practice settings</strong> to try a shorter 10-bird round or type the bird names.</p>
+      <h2 id="welcome-title">Country flags</h2>
+      <p>Look at each flag and choose the country that flies it. You’ll see the answer after each guess and your score at the end.</p>
+      <p>Open <strong>Practice settings</strong> to switch modes or load your own deck.</p>
       <form method="dialog">
         <button class="button button-primary" autofocus>Start studying</button>
       </form>
