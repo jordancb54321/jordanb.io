@@ -1,7 +1,7 @@
 import { flags, normalize, readImageDeck } from './decks.js?v=3';
+import { birds } from '/birds/birds.js?v=2';
 
-const birdQuiz = document.body.hasAttribute('data-bird-quiz');
-const decks = birdQuiz ? [(await import('/birds/birds.js')).birds] : [flags];
+const decks = document.body.hasAttribute('data-bird-quiz') ? [birds] : [birds, flags];
 const storageKey = 'jordanb-study-v1';
 const day = 86_400_000;
 const $ = id => document.getElementById(id);
@@ -107,7 +107,7 @@ function renderTyping() {
   const input = node('input');
   input.name = 'guess';
   input.required = true;
-  input.placeholder = deck === flags ? 'Type a country' : birdQuiz ? 'Type a bird name' : 'Type a name';
+  input.placeholder = deck === flags ? 'Type a country' : deck === birds ? 'Type a bird name' : 'Type a name';
   input.setAttribute('aria-label', input.placeholder);
   input.autocomplete = 'off';
   input.autocapitalize = 'off';
@@ -251,7 +251,7 @@ async function recordBirdGuess(guess) {
 function grade(guess) {
   if (!active || !normalize(guess)) return;
   active = false;
-  if (birdQuiz) void recordBirdGuess(guess);
+  if (deck === birds) void recordBirdGuess(guess);
   const correct = normalize(guess) === normalize(card.answer);
   if (correct) correctCount += 1;
   const key = reviewKey(card);
@@ -310,7 +310,7 @@ function startRound(focus = false) {
   const now = Date.now();
   const reviewTime = item => reviews[reviewKey(item)]?.due ?? now;
   remaining = shuffle(mode.cards).sort((a, b) => reviewTime(a) - reviewTime(b));
-  if (birdQuiz && $('length').value === '10') remaining = remaining.slice(0, 10);
+  if (deck === birds && $('length').value === '10') remaining = remaining.slice(0, 10);
   roundSize = remaining.length;
   correctCount = 0;
   roundComplete = false;
@@ -341,7 +341,8 @@ function selectDeck() {
   deck = decks[deckSelect?.selectedIndex ?? 0];
   modeSelect.replaceChildren(...deck.modes.map(item => new Option(item.name)));
   $('deck-title').textContent = deck.name;
-  if (birdQuiz) $('length').options[0].text = 'All ' + deck.modes[0].cards.length + ' birds';
+  $('length-label').hidden = deck !== birds;
+  if (deck === birds) $('length').options[0].text = 'All ' + deck.modes[0].cards.length + ' birds';
   $('rules').textContent = deck.description;
   selectMode();
 }
@@ -414,7 +415,7 @@ document.addEventListener('keydown', event => {
 updateFullscreen();
 
 const welcome = $('study-welcome');
-const welcomeKey = birdQuiz ? 'jordanb-study-welcome-seen' : 'jordanb-flags-welcome-seen';
+const welcomeKey = 'jordanb-study-welcome-seen';
 let welcomeSeen = false;
 try {
   welcomeSeen = localStorage.getItem(welcomeKey) === 'yes';
