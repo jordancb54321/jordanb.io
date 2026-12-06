@@ -212,6 +212,7 @@ function renderChoices() {
     const button = node('button', option.image ? '' : option.label, 'button button-secondary');
     button.type = 'button';
     button.value = option.label;
+    button.dataset.choiceId = option.id;
     if (option.image) {
       button.classList.add('flag-choice');
       button.append(image(option.image, 'Flag option ' + (index + 1)));
@@ -221,9 +222,36 @@ function renderChoices() {
   }
 }
 
+async function recordBirdGuess(guess) {
+  const match = mode.cards.find(item => normalize(item.answer) === normalize(guess));
+  const payload = JSON.stringify({
+    eventId: crypto.randomUUID(),
+    mode: mode.id,
+    shownBird: card.id,
+    guessedBird: match?.id ?? null,
+    offeredBirds: [...answers.querySelectorAll('[data-choice-id]')].map(button => button.dataset.choiceId),
+  });
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch('/api/bird-guesses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit',
+        keepalive: true,
+        body: payload,
+      });
+      if (response.status < 500) return;
+    } catch {
+      // A failed write must not interrupt the round.
+    }
+  }
+}
+
 function grade(guess) {
   if (!active || !normalize(guess)) return;
   active = false;
+  if (birdQuiz) void recordBirdGuess(guess);
   const correct = normalize(guess) === normalize(card.answer);
   if (correct) correctCount += 1;
   const key = reviewKey(card);
