@@ -1,0 +1,239 @@
+body[data-bird-quiz] {
+  --field-paper: #edf0f2;
+  --field-panel: #fafbfd;
+  --field-rule: #8b98a5;
+  --field-mat: #1b242d;
+  --text: #192631;
+  --muted: #475767;
+  --accent: #2f4f68;
+  --accent-deep: #233b50;
+  --on-accent: #fff;
+  --field-correct: #e4ede6;
+  --field-correct-ink: #244435;
+  --field-correct-rule: #5c7e69;
+  --field-incorrect: #f3e7e1;
+  --field-incorrect-ink: #63352d;
+  --field-incorrect-rule: #9b6153;
+  background: var(--field-paper);
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="dark"] body[data-bird-quiz] {
+  --field-paper: #171e25;
+  --field-panel: #202a34;
+  --field-rule: #718393;
+  --field-mat: #10161c;
+  --text: #edf2f6;
+  --muted: #b7c4cf;
+  --accent: #a5bfd1;
+  --accent-deep: #c3d8e6;
+  --on-accent: #172630;
+  --field-correct: #243a32;
+  --field-correct-ink: #d0ead9;
+  --field-correct-rule: #789c87;
+  --field-incorrect: #422e2b;
+  --field-incorrect-ink: #f6dcd1;
+  --field-incorrect-rule: #bd8c7d;
+}
+
+[data-bird-quiz] .site-header {
+  position: static;
+  background: transparent;
+  backdrop-filter: none;
+  border-color: var(--field-rule);
+}
+
+[data-bird-quiz] .header-identity {
+  max-width: none;
+  justify-content: space-between;
+}
+
+[data-bird-quiz] .study,
+[data-bird-quiz] .site-header .wrap {
+  width: min(calc(100% - 2rem), 680px);
+}
+
+[data-bird-quiz] .study {
+  padding-block: clamp(1rem, 4vw, 2rem) 3rem;
+}
+
+[data-bird-quiz] .study:fullscreen,
+[data-bird-quiz].study-expanded .study {
+  width: 100%;
+  padding-inline: max(1rem, calc((100% - 680px) / 2));
+  background: var(--field-paper);
+}
+
+[data-bird-quiz] h1,
+[data-bird-quiz] h2,
+[data-bird-quiz] .brand-name {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+[data-bird-quiz] .study-heading {
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding-bottom: .7rem;
+  border-bottom: 1px solid var(--field-rule);
+}
+
+[data-bird-quiz] .study-heading h1 {
+  max-width: none;
+  font-size: clamp(1.2rem, 5vw, 2.4rem);
+  line-height: 1.15;
+}
+
+[data-bird-quiz] .study-heading .button,
+[data-bird-quiz] .photo-tools .button {
+  width: auto;
+  min-height: 44px;
+}
+
+[data-bird-quiz] .button,
+[data-bird-quiz] .theme-toggle,
+[data-bird-quiz] #answers .button,
+[data-bird-quiz] .study :is(input, select),
+[data-bird-quiz] #feedback[data-result],
+[data-bird-quiz] #photo-view {
+  border-radius: 2px;
+}
+
+[data-bird-quiz] :is(.button-secondary, .theme-toggle, .study input, .study select) {
+  background: var(--field-panel);
+  border-color: var(--field-rule);
+}
+
+[data-bird-quiz] #answers .button-primary { color: var(--on-accent); }
+
+[data-bird-quiz] .study-card {
+  margin-top: 0;
+  padding: 0;
+  text-align: left;
+}
+
+[data-bird-quiz] .card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin-block: .75rem .55rem;
+}
+
+[data-bird-quiz] .card-heading h2 {
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  margin: 0;
+}
+
+[data-bird-quiz] #progress {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-bird-quiz] #progress:empty,
+[data-bird-quiz] #guess-error:empty { display: none; }
+
+[data-bird-quiz] .photo-button,
+[data-bird-quiz] .enlarge-label {
+  border-radius: 0;
+  background: var(--field-mat);
+}
+
+[data-bird-quiz] .photo-button .flag {
+  height: clamp(145px, 34svh, 350px);
+}
+
+[data-bird-quiz] #answers .button-secondary { text-align: left; }
+[data-bird-quiz] #answers .button-secondary:not(:disabled):hover { border-color: var(--accent); }
+[data-bird-quiz] #answers button[data-result] { box-shadow: none; }
+
+[data-bird-quiz] #feedback[data-result] {
+  margin-top: .5rem;
+  padding: .6rem .75rem;
+  animation: none;
+}
+[data-bird-quiz] .result-icon { display: none; }
+[data-bird-quiz] .field-mark { margin-top: .2rem; }
+[data-bird-quiz] #next { width: auto; }
+[data-bird-quiz] #guess-error { font-weight: 650; }
+
+[data-bird-quiz] .practice-settings {
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--field-rule);
+}
+[data-bird-quiz] .study-card[hidden] + .practice-settings { border-top: 0; }
+[data-bird-quiz] .practice-settings > summary { min-height: 44px; }
+[data-bird-quiz] #round-intro { max-width: 58ch; margin: .2rem 0; }
+[data-bird-quiz] .settings { margin-block: .8rem 1rem; }
+
+[data-bird-quiz] #photo-view {
+  width: min(96vw, 58rem);
+  max-width: none;
+  padding: .75rem;
+  background: var(--field-panel);
+}
+
+[data-bird-quiz] .photo-tools,
+[data-bird-quiz] .photo-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+}
+
+[data-bird-quiz] .photo-tools { justify-content: space-between; }
+[data-bird-quiz] #photo-view form { margin: 0; }
+[data-bird-quiz] #zoom-status { margin: .3rem 0; color: var(--muted); }
+[data-bird-quiz] #photo-view [aria-disabled="true"] { opacity: .55; cursor: default; }
+
+[data-bird-quiz] #photo-pan {
+  max-height: 69dvh;
+  overflow: auto;
+  background: var(--field-mat);
+}
+
+[data-bird-quiz] #photo-pan img {
+  max-width: none;
+  max-height: 69dvh;
+  margin: 0;
+  border: 0;
+}
+[data-bird-quiz] #photo-pan.is-zoomed img { max-height: none; }
+
+.missed-birds { margin-block: 1rem; }
+.missed-birds summary { cursor: pointer; font-weight: 700; padding-block: .5rem; }
+.missed-birds ul { list-style: none; padding: 0; margin: 0; }
+.missed-birds li {
+  display: grid;
+  grid-template-columns: min(25%, 7rem) 1fr;
+  gap: .8rem;
+  align-items: start;
+  padding-block: .7rem;
+  border-top: 1px solid var(--field-rule);
+}
+.missed-birds img { width: 100%; border: 0; }
+.missed-birds p { margin: .15rem 0 0; }
+
+[data-bird-quiz] .site-header .wrap { grid-template-columns: 1fr; }
+[data-bird-quiz] .study { max-width: 680px; }
+[data-bird-quiz] .study:fullscreen,
+[data-bird-quiz].study-expanded .study { max-width: none; }
+[data-bird-quiz] .completion-field { background: var(--field-panel); }
+[data-bird-quiz] .completion-field input { background: transparent; }
+[data-bird-quiz] input::placeholder { color: var(--muted); opacity: 1; }
+[data-bird-quiz] #answers button[data-result="incorrect"],
+[data-bird-quiz] #feedback[data-result="incorrect"] {
+  background: var(--field-incorrect);
+  color: var(--field-incorrect-ink);
+  border-color: var(--field-incorrect-rule);
+}
+
+[data-bird-quiz] #answers button[data-result="correct"],
+[data-bird-quiz] #feedback[data-result="correct"] {
+  background: var(--field-correct);
+  color: var(--field-correct-ink);
+  border-color: var(--field-correct-rule);
+}

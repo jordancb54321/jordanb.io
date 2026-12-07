@@ -1,7 +1,9 @@
 import { flags, normalize, readImageDeck } from './decks.js?v=3';
 import { birds } from '/birds/birds.js?v=2';
 
-const decks = document.body.hasAttribute('data-bird-quiz') ? [birds] : [birds, flags];
+const birdQuiz = document.body.hasAttribute('data-bird-quiz');
+const decks = birdQuiz ? [birds] : [birds, flags];
+const roundKey = 'jordanb-birds-round-v1';
 const storageKey = 'jordanb-study-v1';
 const day = 86_400_000;
 const $ = id => document.getElementById(id);
@@ -18,6 +20,10 @@ let remaining = [];
 let roundSize = 0;
 let correctCount = 0;
 let roundComplete = false;
+let missed = [];
+let roundLength;
+let currentChoices = [];
+let currentGuess;
 
 try {
   reviews = JSON.parse(localStorage.getItem(storageKey)) ?? {};
@@ -70,6 +76,13 @@ function showHand(hand) {
 
 function chooseCard(focus = false) {
   card = remaining.shift();
+  renderCard(focus);
+  saveRound();
+}
+
+function renderCard(focus = false, choiceIds) {
+  currentGuess = undefined;
+  currentChoices = [];
   $('progress').textContent = 'Card ' + (roundSize - remaining.length) + ' of ' + roundSize;
   $('question').textContent = card.question ?? mode.question;
   $('prompt').replaceChildren();
@@ -84,8 +97,11 @@ function chooseCard(focus = false) {
       enlarge.append(photo, label);
       enlarge.addEventListener('click', () => {
         const viewer = $('photo-view');
-        viewer.querySelector('img').src = card.image;
-        viewer.showModal();
+        if (birdQuiz) openBirdPhoto(card.image);
+        else {
+          viewer.querySelector('img').src = card.image;
+          viewer.showModal();
+        }
       });
       $('prompt').append(enlarge);
     } else {
@@ -99,7 +115,8 @@ function chooseCard(focus = false) {
   next.hidden = true;
   active = true;
   if (mode.suggestions) renderTyping();
-  else renderChoices();
+  else renderChoices(choiceIds);
+  if (birdQuiz) $('guess-error').textContent = '';
   if (focus) $('question').focus();
 }
 
@@ -112,7 +129,7 @@ function renderTyping() {
   input.autocomplete = 'off';
   input.autocapitalize = 'off';
   input.spellcheck = false;
-  input.setAttribute('aria-describedby', 'completion-hint');
+  input.setAttribute('aria-describedby', birdQuiz ? 'completion-hint guess-error' : 'completion-hint');
 
   const field = node('div', '', 'completion-field');
   const preview = node('div', '', 'completion-preview');
@@ -200,14 +217,17 @@ function renderTyping() {
   accept.addEventListener('click', complete);
 }
 
-function renderChoices() {
+function renderChoices(choiceIds) {
   let options = mode.choices;
-  if (options.length >= 4) {
+  if (choiceIds) {
+    options = choiceIds.map(id => options.find(option => option.id === id));
+  } else if (options.length >= 4) {
     const correct = options.find(option => option.label === card.answer);
     const similar = mode.excludeTogether?.find(group => group.includes(card.id)) ?? [];
     const distractors = shuffle(options.filter(option => option !== correct && !similar.includes(option.id)));
     options = shuffle([correct, ...distractors.slice(0, 3)]);
   }
+  currentChoices = options.map(option => option.id);
   for (const [index, option] of options.entries()) {
     const button = node('button', option.image ? '' : option.label, 'button button-secondary');
     button.type = 'button';
@@ -222,8 +242,13 @@ function renderChoices() {
   }
 }
 
+function matchesAnswer(item, guess) {
+  return normalize(item.answer) === guess ||
+    (deck === birds && normalize(item.answer.replace(/ \([^)]+\)$/, '')) === guess);
+}
+
 async function recordBirdGuess(guess) {
-  const match = mode.cards.find(item => normalize(item.answer) === normalize(guess));
+  const match = mode.cards.find(item => matchesAnswer(item, normalize(guess)));
   const payload = JSON.stringify({
     eventId: crypto.randomUUID(),
     mode: mode.id,
@@ -248,19 +273,32 @@ async function recordBirdGuess(guess) {
   }
 }
 
-function grade(guess) {
-  if (!active || !normalize(guess)) return;
+function grade(guess, restoring = false) {
+  if (!active) return;
+  const normalizedGuess = normalize(guess);
+  if (!normalizedGuess || (birdQuiz && !/\p{Letter}/u.test(normalizedGuess))) {
+    if (birdQuiz) $('guess-error').textContent = 'Enter a bird name using letters.';
+    return;
+  }
   active = false;
-  if (deck === birds) void recordBirdGuess(guess);
-  const correct = normalize(guess) === normalize(card.answer);
-  if (correct) correctCount += 1;
-  const key = reviewKey(card);
-  const days = correct ? Math.min(180, (reviews[key]?.days || 0.5) * 2) : 0;
-  reviews[key] = { days, due: Date.now() + (correct ? days * day : 60_000) };
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(reviews));
-  } catch {
-    // Keep this session's progress in memory.
+  currentGuess = guess;
+  const correct = matchesAnswer(card, normalizedGuess);
+  if (!restoring) {
+    if (deck === birds) void recordBirdGuess(guess);
+    if (correct) correctCount += 1;
+    else if (birdQuiz) missed.push(card);
+    const key = reviewKey(card);
+    const days = correct ? Math.min(180, (reviews[key]?.days || 0.5) * 2) : 0;
+    reviews[key] = { days, due: Date.now() + (correct ? days * day : 60_000) };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(reviews));
+    } catch {
+      // Keep this session's progress in memory.
+    }
+  }
+  if (birdQuiz) {
+    $('guess-error').textContent = '';
+    if (mode.suggestions) answers.elements.guess.value = guess;
   }
   for (const control of answers.querySelectorAll('button, input')) {
     control.disabled = true;
@@ -303,33 +341,131 @@ function grade(guess) {
   }
   next.textContent = remaining.length ? 'Next card' : 'See score';
   next.hidden = false;
-  next.focus();
+  if (restoring) return;
+  saveRound();
+  if (birdQuiz) {
+    feedback.focus({ preventScroll: true });
+    feedback.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  } else {
+    next.focus();
+  }
 }
 
 function startRound(focus = false) {
   const now = Date.now();
   const reviewTime = item => reviews[reviewKey(item)]?.due ?? now;
   remaining = shuffle(mode.cards).sort((a, b) => reviewTime(a) - reviewTime(b));
-  if (deck === birds && $('length').value === '10') remaining = remaining.slice(0, 10);
+  roundLength = $('length')?.value;
+  if (deck === birds && roundLength === '10') remaining = remaining.slice(0, 10);
   roundSize = remaining.length;
   correctCount = 0;
+  missed = [];
   roundComplete = false;
   chooseCard(focus);
 }
 
-function showScore() {
+function showScore(focus = true) {
   roundComplete = true;
-  $('progress').textContent = deck.name;
+  $('progress').textContent = birdQuiz ? '' : deck.name;
   $('question').textContent = 'Round complete';
   const score = node('p', correctCount + '/' + roundSize, 'round-score');
   const summary = node('p', correctCount + ' correct out of ' + roundSize + ' cards');
-  $('prompt').replaceChildren(score, summary);
+  $('prompt').replaceChildren(...(birdQuiz ? [summary] : [score, summary]));
+  if (birdQuiz && missed.length) {
+    const review = node('details', '', 'missed-birds');
+    const list = node('ul');
+    for (const item of missed) {
+      const entry = node('li');
+      const photo = image(item.image, item.answer);
+      photo.loading = 'lazy';
+      const text = node('div');
+      text.append(node('strong', item.answer), node('p', item.photo.fieldMark));
+      entry.append(photo, text);
+      list.append(entry);
+    }
+    review.append(node('summary', 'Review missed birds (' + missed.length + ')'), list);
+    $('prompt').append(review);
+  }
   answers.replaceChildren();
   $('feedback').replaceChildren();
   delete $('feedback').dataset.result;
   $('photo-credit').replaceChildren();
   next.textContent = 'Study again';
-  $('question').focus();
+  next.hidden = false;
+  saveRound();
+  if (focus) $('question').focus();
+}
+
+function saveRound() {
+  if (!birdQuiz) return;
+  const round = {
+    mode: mode.id, length: roundLength, size: roundSize, correct: correctCount,
+    card: card.id, remaining: remaining.map(item => item.id), missed: missed.map(item => item.id),
+    choices: currentChoices, guess: currentGuess, complete: roundComplete,
+  };
+  try {
+    localStorage.setItem(roundKey, JSON.stringify(round));
+  } catch {
+    // Practice remains available when storage is unavailable.
+  }
+}
+
+function restoreRound() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(roundKey));
+    if (!saved) return false;
+    const modeIndex = deck.modes.findIndex(item => item.id === saved.mode);
+    if (modeIndex < 0 || !['10', 'all'].includes(saved.length)) return false;
+    const savedMode = deck.modes[modeIndex];
+    const byId = new Map(savedMode.cards.map(item => [item.id, item]));
+    const ids = [saved.card, ...saved.remaining, ...saved.missed, ...saved.choices];
+    if (ids.some(id => !byId.has(id))) return false;
+    mode = savedMode;
+    modeSelect.selectedIndex = modeIndex;
+    $('length').value = roundLength = saved.length;
+    card = byId.get(saved.card);
+    remaining = saved.remaining.map(id => byId.get(id));
+    missed = saved.missed.map(id => byId.get(id));
+    roundSize = saved.size;
+    correctCount = saved.correct;
+    roundComplete = saved.complete;
+    revealRound();
+    renderCard(false, saved.choices);
+    if (typeof saved.guess === 'string') grade(saved.guess, true);
+    if (roundComplete) showScore(false);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function revealRound() {
+  document.querySelector('.study-card').hidden = false;
+  document.querySelector('.practice-settings').open = false;
+  $('round-intro').hidden = true;
+  $('round-reset').hidden = false;
+  $('start-round').textContent = 'Start new round';
+}
+
+function openBirdPhoto(src) {
+  $('photo-pan').replaceChildren(image(src, 'Bird to identify'));
+  $('photo-view').showModal();
+  setPhotoZoom(1);
+}
+
+function setPhotoZoom(level) {
+  const pan = $('photo-pan');
+  const photo = pan.querySelector('img');
+  const previousWidth = photo.offsetWidth || pan.clientWidth;
+  const centerX = (pan.scrollLeft + pan.clientWidth / 2) / previousWidth;
+  const centerY = (pan.scrollTop + pan.clientHeight / 2) / (photo.offsetHeight || pan.clientHeight);
+  photo.style.width = level * 100 + '%';
+  pan.classList.toggle('is-zoomed', level > 1);
+  pan.scrollLeft = photo.offsetWidth * centerX - pan.clientWidth / 2;
+  pan.scrollTop = photo.offsetHeight * centerY - pan.clientHeight / 2;
+  $('zoom-out').setAttribute('aria-disabled', String(level === 1));
+  $('zoom-in').setAttribute('aria-disabled', String(level === 3));
+  $('zoom-status').textContent = level === 1 ? 'Fit to window' : level + '× zoom. Scroll to pan.';
 }
 
 function selectMode() {
@@ -342,17 +478,40 @@ function selectDeck() {
   modeSelect.replaceChildren(...deck.modes.map(item => new Option(item.name)));
   $('deck-title').textContent = deck.name;
   $('length-label').hidden = deck !== birds;
-  if (deck === birds) $('length').options[0].text = 'All ' + deck.modes[0].cards.length + ' birds';
-  $('rules').textContent = deck.description;
-  selectMode();
+  if (deck === birds) $('length').querySelector('[value=all]').text = 'All ' + deck.modes[0].cards.length + ' birds';
+  if ($('rules')) $('rules').textContent = deck.description;
+  if (!birdQuiz) selectMode();
 }
 
 deckSelect?.replaceChildren(...decks.map(item => new Option(item.name)));
 deckSelect?.addEventListener('change', selectDeck);
-modeSelect.addEventListener('change', selectMode);
-$('length')?.addEventListener('change', () => startRound());
+if (birdQuiz) {
+  $('round-settings').addEventListener('submit', event => {
+    event.preventDefault();
+    mode = deck.modes[modeSelect.selectedIndex];
+    revealRound();
+    startRound(true);
+  });
+  for (const [id, direction] of [['zoom-in', 1], ['zoom-out', -1]]) {
+    $(id).addEventListener('click', () => {
+      const photo = $('photo-pan').querySelector('img');
+      const zoom = Number.parseInt(photo.style.width, 10) / 100;
+      setPhotoZoom(Math.max(1, Math.min(3, zoom + direction)));
+    });
+  }
+  answers.addEventListener('input', () => { $('guess-error').textContent = ''; });
+} else {
+  modeSelect.addEventListener('change', selectMode);
+  $('length')?.addEventListener('change', () => startRound());
+}
 next.addEventListener('click', () => {
-  if (roundComplete) startRound(true);
+  if (roundComplete) {
+    if (birdQuiz) {
+      modeSelect.selectedIndex = deck.modes.indexOf(mode);
+      $('length').value = roundLength;
+    }
+    startRound(true);
+  }
   else if (remaining.length) chooseCard(true);
   else showScore();
 });
@@ -380,6 +539,10 @@ $('file')?.addEventListener('change', async event => {
   }
 });
 selectDeck();
+if (birdQuiz) {
+  restoreRound();
+  $('start-round').disabled = false;
+}
 
 const study = $('main');
 const fullscreen = $('fullscreen');
@@ -422,7 +585,7 @@ try {
 } catch {
   // The welcome can still be dismissed when storage is unavailable.
 }
-welcome.addEventListener('close', () => {
+welcome?.addEventListener('close', () => {
   try {
     localStorage.setItem(welcomeKey, 'yes');
   } catch {
@@ -430,4 +593,4 @@ welcome.addEventListener('close', () => {
   }
   $('question').focus();
 });
-if (!welcomeSeen && typeof welcome.showModal === 'function') welcome.showModal();
+if (!welcomeSeen && typeof welcome?.showModal === 'function') welcome.showModal();

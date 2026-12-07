@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/study/study.css?v=6">
-  <script type="module" src="/study/study.js?v=10"></script>
+  <link rel="stylesheet" href="/birds/birds.css?v=3">
+  <script type="module" src="/study/study.js?v=11"></script>
 </head>
 <body data-bird-quiz>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,34 +28,40 @@
       <h1 id="deck-title">Birds of San Lameer</h1>
       <button class="button button-secondary" id="fullscreen" type="button">Fullscreen</button>
     </div>
-    <section class="card study-card" aria-labelledby="question">
-      <p class="panel-label" id="progress"></p>
-      <h2 id="question" tabindex="-1">Loading cards…</h2>
+    <section class="study-card" aria-labelledby="question" hidden>
+      <div class="card-heading">
+        <h2 id="question" tabindex="-1">Loading cards…</h2>
+        <p id="progress"></p>
+      </div>
       <div id="prompt"></div>
-      <form id="answers"></form>
-      <div id="feedback" role="status" aria-atomic="true"></div>
+      <div id="feedback" role="status" aria-atomic="true" tabindex="-1"></div>
       <button id="next" class="button button-primary" type="button" hidden>Next card</button>
+      <form id="answers"></form>
+      <p id="guess-error" role="status"></p>
       <p id="photo-credit"></p>
     </section>
-    <details class="practice-settings">
+    <details class="practice-settings" open>
       <summary>Practice settings</summary>
-    <div class="settings">
-      <label>Mode <select id="mode"></select></label>
-      <label id="length-label">Round <select id="length"><option value="all" selected>All birds</option><option value="10">10 birds</option></select></label>
-    </div>
-    <p id="rules"></p>
+      <p id="round-intro">Identify local birds from photographs. After each guess, look for the field mark that helps tell the species apart.</p>
+      <form id="round-settings">
+        <div class="settings">
+          <label>Mode <select id="mode"></select></label>
+          <label id="length-label">Round <select id="length"><option value="10" selected>10 birds</option><option value="all">All birds</option></select></label>
+        </div>
+        <p id="round-reset" hidden>Starting a new round replaces your current round.</p>
+        <button id="start-round" disabled class="button button-primary" type="submit">Start studying</button>
+      </form>
     </details>
     <dialog id="photo-view" aria-label="Enlarged bird photograph">
-      <form method="dialog"><button class="button button-secondary" autofocus>Close photo</button></form>
-      <img alt="Bird to identify">
-    </dialog>
-    <dialog id="study-welcome" aria-labelledby="welcome-title">
-      <h2 id="welcome-title">Birds of San Lameer</h2>
-      <p>Can you name every bird in this deck? Look at each photo and tap a name. You’ll see the answer after each guess and your score at the end.</p>
-      <p>Open <strong>Practice settings</strong> to try a shorter 10-bird round or type the bird names.</p>
-      <form method="dialog">
-        <button class="button button-primary" autofocus>Start studying</button>
-      </form>
+      <div class="photo-tools">
+        <div role="group" aria-label="Photo zoom">
+          <button class="button button-secondary" id="zoom-out" type="button">Zoom out</button>
+          <button class="button button-secondary" id="zoom-in" type="button">Zoom in</button>
+        </div>
+        <form method="dialog"><button class="button button-secondary" autofocus>Close photo</button></form>
+      </div>
+      <p id="zoom-status" role="status"></p>
+      <div id="photo-pan" role="region" aria-label="Bird photograph. Scroll to pan when zoomed." tabindex="0"></div>
     </dialog>
   </main>
 </body>
