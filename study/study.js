@@ -442,7 +442,6 @@ function restoreRound() {
 function revealRound() {
   document.querySelector('.study-card').hidden = false;
   document.querySelector('.practice-settings').open = false;
-  $('round-intro').hidden = true;
   $('round-reset').hidden = false;
   $('start-round').textContent = 'Start new round';
 }
@@ -540,7 +539,11 @@ $('file')?.addEventListener('change', async event => {
 });
 selectDeck();
 if (birdQuiz) {
-  restoreRound();
+  if (!restoreRound()) {
+    mode = deck.modes[0];
+    revealRound();
+    startRound();
+  }
   $('start-round').disabled = false;
 }
 

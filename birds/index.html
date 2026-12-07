@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/study/study.css?v=6">
   <link rel="stylesheet" href="/birds/birds.css?v=3">
-  <script type="module" src="/study/study.js?v=11"></script>
+  <script type="module" src="/study/study.js?v=12"></script>
 </head>
 <body data-bird-quiz>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,13 +40,12 @@
       <p id="guess-error" role="status"></p>
       <p id="photo-credit"></p>
     </section>
-    <details class="practice-settings" open>
+    <details class="practice-settings">
       <summary>Practice settings</summary>
-      <p id="round-intro">Identify local birds from photographs. After each guess, look for the field mark that helps tell the species apart.</p>
       <form id="round-settings">
         <div class="settings">
           <label>Mode <select id="mode"></select></label>
-          <label id="length-label">Round <select id="length"><option value="10" selected>10 birds</option><option value="all">All birds</option></select></label>
+          <label id="length-label">Round <select id="length"><option value="all" selected>All birds</option><option value="10">10 birds</option></select></label>
         </div>
         <p id="round-reset" hidden>Starting a new round replaces your current round.</p>
         <button id="start-round" disabled class="button button-primary" type="submit">Start studying</button>
