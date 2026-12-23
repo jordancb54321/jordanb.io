@@ -1,4 +1,4 @@
-import birdPhotos from './bird-photos.js?v=2';
+import birdPhotos from './bird-photos.js?v=3';
 import { imageDeck } from '/study/decks.js?v=3';
 
 const items = birdPhotos.map(item => ({

@@ -1,5 +1,5 @@
 import { flags, normalize, readImageDeck } from './decks.js?v=3';
-import { birds } from '/birds/birds.js?v=2';
+import { birds } from '/birds/birds.js?v=3';
 
 const birdQuiz = document.body.hasAttribute('data-bird-quiz');
 const decks = birdQuiz ? [birds] : [flags];
