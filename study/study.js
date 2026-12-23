@@ -2,7 +2,7 @@ import { flags, normalize, readImageDeck } from './decks.js?v=3';
 import { birds } from '/birds/birds.js?v=2';
 
 const birdQuiz = document.body.hasAttribute('data-bird-quiz');
-const decks = birdQuiz ? [birds] : [birds, flags];
+const decks = birdQuiz ? [birds] : [flags];
 const roundKey = 'jordanb-birds-round-v1';
 const storageKey = 'jordanb-study-v1';
 const day = 86_400_000;
@@ -361,11 +361,18 @@ function startRound(focus = false) {
   correctCount = 0;
   missed = [];
   roundComplete = false;
+  if (birdQuiz) revealRound();
   chooseCard(focus);
 }
 
 function showScore(focus = true) {
   roundComplete = true;
+  active = false;
+  if (birdQuiz) {
+    $('end-round').hidden = true;
+    $('bird-gallery').hidden = false;
+    $('round-reset').hidden = true;
+  }
   $('progress').textContent = birdQuiz ? '' : deck.name;
   $('question').textContent = 'Round complete';
   const score = node('p', correctCount + '/' + roundSize, 'round-score');
@@ -444,6 +451,45 @@ function revealRound() {
   document.querySelector('.practice-settings').open = false;
   $('round-reset').hidden = false;
   $('start-round').textContent = 'Start new round';
+  $('end-round').hidden = false;
+  $('bird-gallery').hidden = true;
+  $('bird-gallery').open = false;
+}
+
+function endRound() {
+  active = false;
+  roundComplete = false;
+  document.querySelector('.study-card').hidden = true;
+  document.querySelector('.practice-settings').open = true;
+  $('round-reset').hidden = true;
+  $('end-round').hidden = true;
+  $('bird-gallery').hidden = false;
+  $('start-round').textContent = 'Start quiz';
+  try {
+    localStorage.removeItem(roundKey);
+  } catch {
+    // Practice remains available when storage is unavailable.
+  }
+  $('start-round').focus();
+}
+
+function populateBirdGallery() {
+  const list = $('bird-list');
+  const cards = [...birds.modes[0].cards].sort((a, b) => a.answer.localeCompare(b.answer));
+  for (const item of cards) {
+    const entry = node('li');
+    const photo = image(item.image, item.answer);
+    photo.loading = 'lazy';
+    const name = node('strong', item.answer);
+    const credit = node('p', '', 'gallery-credit');
+    const source = node('a', 'Photo');
+    source.href = item.photo.source;
+    const license = node('a', item.photo.license);
+    license.href = item.photo.licenseUrl;
+    credit.append(item.photo.credit, ' · ', source, ' · ', license, ' · Resized');
+    entry.append(photo, name, credit);
+    list.append(entry);
+  }
 }
 
 function openBirdPhoto(src) {
@@ -488,8 +534,11 @@ if (birdQuiz) {
   $('round-settings').addEventListener('submit', event => {
     event.preventDefault();
     mode = deck.modes[modeSelect.selectedIndex];
-    revealRound();
     startRound(true);
+  });
+  $('end-round').addEventListener('click', endRound);
+  $('bird-gallery').addEventListener('toggle', () => {
+    if ($('bird-gallery').open && !$('bird-list').children.length) populateBirdGallery();
   });
   for (const [id, direction] of [['zoom-in', 1], ['zoom-out', -1]]) {
     $(id).addEventListener('click', () => {
@@ -541,8 +590,7 @@ selectDeck();
 if (birdQuiz) {
   if (!restoreRound()) {
     mode = deck.modes[0];
-    revealRound();
-    startRound();
+    $('bird-gallery').hidden = false;
   }
   $('start-round').disabled = false;
 }
@@ -579,21 +627,3 @@ document.addEventListener('keydown', event => {
   }
 });
 updateFullscreen();
-
-const welcome = $('study-welcome');
-const welcomeKey = 'jordanb-study-welcome-seen';
-let welcomeSeen = false;
-try {
-  welcomeSeen = localStorage.getItem(welcomeKey) === 'yes';
-} catch {
-  // The welcome can still be dismissed when storage is unavailable.
-}
-welcome?.addEventListener('close', () => {
-  try {
-    localStorage.setItem(welcomeKey, 'yes');
-  } catch {
-    // Dismissal applies to the current visit.
-  }
-  $('question').focus();
-});
-if (!welcomeSeen && typeof welcome?.showModal === 'function') welcome.showModal();

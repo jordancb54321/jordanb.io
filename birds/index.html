@@ -9,9 +9,9 @@
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/study/study.css?v=6">
-  <link rel="stylesheet" href="/birds/birds.css?v=3">
-  <script type="module" src="/study/study.js?v=12"></script>
+  <link rel="stylesheet" href="/study/study.css?v=8">
+  <link rel="stylesheet" href="/birds/birds.css?v=4">
+  <script type="module" src="/study/study.js?v=13"></script>
 </head>
 <body data-bird-quiz>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
       <p id="guess-error" role="status"></p>
       <p id="photo-credit"></p>
     </section>
-    <details class="practice-settings">
+    <details class="practice-settings" open>
       <summary>Practice settings</summary>
       <form id="round-settings">
         <div class="settings">
@@ -48,8 +48,13 @@
           <label id="length-label">Round <select id="length"><option value="all" selected>All birds</option><option value="10">10 birds</option></select></label>
         </div>
         <p id="round-reset" hidden>Starting a new round replaces your current round.</p>
-        <button id="start-round" disabled class="button button-primary" type="submit">Start studying</button>
+        <button id="start-round" disabled class="button button-primary" type="submit">Start quiz</button>
       </form>
+    </details>
+    <button class="button button-secondary" id="end-round" type="button" hidden>End quiz</button>
+    <details id="bird-gallery" class="bird-gallery" hidden>
+      <summary>View all birds</summary>
+      <ul id="bird-list" class="bird-list"></ul>
     </details>
     <dialog id="photo-view" aria-label="Enlarged bird photograph">
       <div class="photo-tools">

@@ -235,3 +235,30 @@ body.study-expanded { overflow: hidden; }
 #answers .suggestion-controls .accept-completion { flex: 1; }
 #answers .suggestion-controls button:last-child { width: auto; }
 .field-mark { margin-top: .4rem; }
+
+.moved-notice {
+  margin-bottom: 2rem;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 3px solid var(--accent);
+  background: var(--surface);
+  text-align: center;
+}
+.moved-notice h2 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 1.15;
+}
+.moved-notice p {
+  margin-block: 1rem 1.5rem;
+  color: var(--text);
+  font-size: clamp(1.25rem, 4vw, 1.5rem);
+  line-height: 1.5;
+}
+.moved-notice p a { font-weight: 700; text-decoration: underline; }
+.moved-notice .button {
+  width: 100%;
+  min-height: 64px;
+  padding: .85rem 1rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
