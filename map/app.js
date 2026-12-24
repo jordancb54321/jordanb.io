@@ -1,4 +1,4 @@
-import { paint, places } from "./art.js";
+import { paint, places } from "./art.js?v=2";
 import { distance, route, locate } from "./router.js";
 const $ = (s) => document.querySelector(s);
 const icons = {
