@@ -28,20 +28,8 @@ export const places = [
     "M-9 0Q0-12 9 0Q0 12-9 0M-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
   ],
 ];
-let seed = 312;
-function rand() {
-  seed = (seed * 16807) % 2147483647;
-  return seed / 2147483647;
-}
-const trees = [];
-for (let i = 0; i < 1450; i++) {
-  const x = rand() * 2100 - 300,
-    y = rand() * 1360 - 300;
-  for (let j = 0; j < 14; j++)
-    trees.push([x + rand() * 70, y + rand() * 48, 2 + rand() * 8, rand()]);
-}
-const water = "#90d5dc";
-export function paint(c, z, buildings, line, dot) {
+const water = "#abd7ed";
+export function paint(c, z, buildings, line, dot, selected) {
   function fill(path, color) {
     c.fillStyle = color;
     c.fill(new Path2D(path));
@@ -51,31 +39,21 @@ export function paint(c, z, buildings, line, dot) {
     c.lineWidth = w;
     c.stroke(new Path2D(path));
   }
-  fill("M-5000 -5000H5000V5000H-5000Z", "#c1deb4");
-  const view = c.getTransform(),
-    left = -view.e / view.a - 14,
-    top = -view.f / view.a - 14,
-    right = left + c.canvas.width / view.a + 28,
-    bottom = top + c.canvas.height / view.a + 28;
-  for (const [x, y, r, f] of trees) {
-    if ((x - 780) ** 2 / 460 ** 2 + (y - 534) ** 2 / 290 ** 2 < 1) continue;
-    if (x < left || y < top || x > right || y > bottom) continue;
-    dot([x, y], r, f > 0.6 ? "#8ac28a61" : "#71b2834a");
-  }
+  fill("M-5000 -5000H5000V5000H-5000Z", "#cee5d0");
   const coast =
     "M-5000 2150L200 1350Q420 1150 534 973L596 888Q621 846 689 840Q747 829 817 847Q893 871 1003 837L1750 535L5000 -500V5000H-5000Z";
-  stroke(coast, "#f6e4b9", 106);
-  stroke(coast, "#ffefce", 74);
+  stroke(coast, "#f5e9c9", 106);
+  stroke(coast, "#fff1d1", 74);
   fill(coast, water);
   stroke(coast, "#d1f1e560", 18);
   stroke(coast, "#e7fffb9c", 3);
   fill(
     "M300 325L430 367L536 381L574 451L629 492L663 438L685 408L704 300L820 287L963 242L1072 193L1066 178L1230 152L1260 246L1233 362L1258 454L1231 488L1250 517L1208 651L1179 697L1059 756L970 745L839 810L661 804L634 737L706 654L642 652L535 600L491 697L360 701L311 502Z",
-    "#e0edc9",
+    "#eff1e9",
   );
   fill(
     "M956 401L1075 370L1112 409L1205 407L1222 443L1090 482L1039 508L1016 598L1073 624L1035 748L955 738L917 682L962 550Z",
-    "#c3e3a8",
+    "#d6ebd5",
   );
   const fairways = [
     "M299 199Q349 134 423 191",
@@ -91,11 +69,11 @@ export function paint(c, z, buildings, line, dot) {
     "M1001 704L1045 632",
   ];
   for (const path of fairways) {
-    stroke(path, "#dcebc5", 43);
-    stroke(path, "#a8d38c", 30);
-    stroke(path, "#c0e29c", 17);
+    stroke(path, "#ddefda", 43);
+    stroke(path, "#b1d9b5", 30);
+    stroke(path, "#c2e3c0", 17);
     const a = path.match(/M(\d+) (\d+)/);
-    dot([+a[1], +a[2]], 9, "#8cc67e");
+    dot([+a[1], +a[2]], 9, "#9ecfa6");
     dot([+a[1] + 1, +a[2] - 1], 1.8, "#477d51");
   }
   fill(
@@ -117,8 +95,8 @@ export function paint(c, z, buildings, line, dot) {
   stroke(highway, "#fff1c4", 14);
   stroke(highway, "#e3c781", 1);
   for (const [colour, w] of [
-    ["#b6c1aa", 10],
-    ["#fffefa", 8],
+    ["#a8b7b6", 10],
+    ["#ffffff", 8],
   ])
     for (const r of roads) line(r.points, colour, w);
   for (const [x, y, a] of [
@@ -156,16 +134,13 @@ export function paint(c, z, buildings, line, dot) {
     c.save();
     c.translate(x, y);
     c.rotate(Math.sin(x * 0.032 + y * 0.018) * 0.52);
-    c.fillStyle = "#b9a58c";
+    c.fillStyle = id === selected ? "#77b1fa" : "#c5ced2";
+    c.strokeStyle = id === selected ? "#125cc2" : "#8f9da3";
+    c.lineWidth = Math.min(0.8, 1.2 / z);
     c.beginPath();
-    c.roundRect(-w / 2, -h / 2, w, h + 1.5, 1.6);
+    c.rect(-w / 2, -h / 2, w, h);
     c.fill();
-    c.fillStyle = "#fff1d6";
-    c.beginPath();
-    c.roundRect(-w / 2 + 0.45, -h / 2 + 0.45, w - 0.9, h - 0.5, 1.3);
-    c.fill();
-    c.fillStyle = "#e7cfaa";
-    c.fillRect(-w / 2 + 1.4, 0, w - 2.8, h * 0.34);
+    c.stroke();
     c.restore();
   }
 }

@@ -4,13 +4,12 @@ const $ = (s) => document.querySelector(s);
 const icons = {
   info: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 11v5M12 7.5v.2",
   search: "M3 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M16 16l5 5",
-  arrow: "M4 12H20M13 5l7 7-7 7",
+  back: "M20 12H4M11 5l-7 7 7 7",
   close: "M6 6l12 12M6 18L18 6",
   plus: "M4 12H20M12 4V20",
   minus: "M4 12H20",
   fit: "M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15",
   gps: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 1V4M12 20V23M1 12H4M20 12H23M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
-  directions: "M2 12L12 2L22 12L12 22ZM9 15V11H16L14 9M16 11L14 13",
 };
 document
   .querySelectorAll("[data-icon]")
@@ -145,7 +144,7 @@ function pin(p, title, color) {
   );
   c.fillStyle = color;
   c.beginPath();
-  c.roundRect(center - w / 2, y - 51, w, 33, 10);
+  c.roundRect(center - w / 2, y - 51, w, 33, 4);
   c.fill();
   c.beginPath();
   c.moveTo(x - 8, y - 20);
@@ -161,20 +160,20 @@ function render() {
   c.save();
   c.translate(tx, ty);
   c.scale(z, z);
-  paint(c, z, buildings, line, dot);
+  paint(c, z, buildings, line, dot, dest?.id);
   c.restore();
   function label(title, p, style, color) {
     const [x, y] = screen(p);
-    text(title, x, y, style, color, "#e2f0cf", 3);
+    text(title, x, y, style, color, "#f5f8f3", 3);
   }
   if (z > 0.55) {
-    label("MASHIE GOLF", [1008, 678], "bold 10px Arial", "#427454");
-    label("COURSE", [1008, 690], "bold 10px Arial", "#427454");
+    label("Mashie golf", [1008, 678], "bold 10px Arial", "#427454");
+    label("course", [1008, 690], "bold 10px Arial", "#427454");
     label("R61", [608, 150], "bold 12px Arial", "#705b35");
   }
   if (z < 3) {
     for (const [x, y, t] of [
-      [950, 889, "I n d i a n   O c e a n"],
+      [950, 889, "Indian Ocean"],
       [556, 821, "Lagoon"],
     ]) {
       const p = screen([x, y]);
@@ -182,26 +181,28 @@ function render() {
       text(
         t,
         ...p,
-        "italic " + (x > 900 ? 20 : 15) + "px Georgia",
-        "#277887",
-        "#b7e3e4",
+        "italic " + (x > 900 ? 16 : 14) + "px Arial",
+        "#366b8a",
+        "#b9e0f4",
         2,
       );
     }
   }
-  if (z < 3.4)
+  if (z < 4.6)
     for (const [id, x, y] of lots) {
+      if (z >= 2.1 && (id < 19 || id > 35)) continue;
       if (z < 0.48 && id >= 19 && id <= 35) continue;
       if (z < 0.7 && id >= 19 && id <= 35 && id % 2) continue;
       label(
         String(id),
         [x, y],
         "bold " + (z < 0.9 ? 11 : 13) + "px Arial",
-        "#405d46",
+        "#364851",
       );
     }
   if (z >= 2.1)
     for (const b of buildings) {
+      if (b.id === dest?.id || b.id === start?.id) continue;
       const [x, y] = screen(b.p);
       if (x < 0 || x > W || y < 0 || y > H) continue;
       if (z < 4.6 && b.id >= 1900 && b.id < 3600) continue;
@@ -212,8 +213,8 @@ function render() {
         x,
         y,
         "bold " + (z > 6 ? 13 : 10) + "px Arial",
-        "#594834",
-        "#fff7e2",
+        "#152e42",
+        "#ffffff",
         3,
       );
     }
@@ -227,19 +228,19 @@ function render() {
     const [a, b] = screen([x, y]);
     c.save();
     c.translate(a, b);
-    dot([0, 1], 16, "#365e532f");
+
     dot([0, 0], 15, "#fffefa");
-    dot([0, 0], 13, i === 3 ? "#187a92" : "#187464");
+    dot([0, 0], 13, "#304e64");
     c.strokeStyle = "white";
     c.lineWidth = 1.65;
     c.stroke(new Path2D(icon));
-    text(name, 0, 25, "bold 12px Arial", "#18463d", "#fffff5", 4);
+    text(name, 0, 25, "bold 12px Arial", "#1e3646", "#ffffff", 4);
     c.restore();
   });
   if (trip) {
     const path = trip.path.map(screen);
     line(path, "white", 10);
-    line(path, "#1965de", 6);
+    line(path, "#125cc2", 6);
     let next = 55;
     for (let i = 1; i < path.length; i++) {
       const [x, y] = path[i - 1],
@@ -268,30 +269,29 @@ function render() {
     line([path.at(-1), screen(dest.p)], "#165abe", 4);
     c.setLineDash([]);
   }
-  if (start && !start.gps) pin(start.p, "Start", "#164c47");
+  if (start && !start.gps) pin(start.p, "Start", "#233a4c");
   if (me) {
     const p = screen(me);
     dot(p, 20, "#2a79ff40");
     dot(p, 10, "white");
-    dot(p, 7, "#1965de");
+    dot(p, 7, "#125cc2");
   }
-  if (dest) pin(dest.p, "Villa " + dest.number, "#c74d2b");
-  const x = W <= 640 ? 29 : W - 50,
-    y = W <= 640 ? H - 57 : 51;
+  if (dest) pin(dest.p, "Villa " + dest.number, "#132c46");
+  const x = 30,
+    y = H - 48;
   c.save();
   c.translate(x, y);
   c.rotate(Math.PI / 4);
-  text("N", 0, -21, "bold 12px Arial", "#164c47");
-  c.fillStyle = "#164c47";
+  text("N", 0, -21, "bold 12px Arial", "#233a4c");
+  c.fillStyle = "#233a4c";
   c.fill(new Path2D("M0-14L8 10L0 5L-8 10Z"));
   c.restore();
 }
 function fit(points, max = 12) {
-  const mobile = W <= 640,
-    top = mobile ? $("main").getBoundingClientRect().bottom + 62 : 70,
-    left = mobile ? 40 : 410;
-  const width = Math.max(85, W - left - (mobile ? 95 : 85)),
-    height = Math.max(70, H - top - 92);
+  const top = mapTop() + 65,
+    left = Math.min(72, W * 0.14);
+  const width = Math.max(85, W - left - 84),
+    height = Math.max(50, H - top - 72);
   const xs = points.map((p) => p[0]),
     ys = points.map((p) => p[1]);
   const x = Math.min(...xs),
@@ -303,16 +303,14 @@ function fit(points, max = 12) {
   ty = top + height / 2 - (y + dy / 2) * z;
   draw();
 }
+function mapTop() {
+  return $("main").getBoundingClientRect().bottom;
+}
 function home() {
-  const mobile = W <= 640,
-    top = mobile ? $("main").getBoundingClientRect().bottom : 0;
-  z = mobile
-    ? Math.max(0.49, Math.min(W / 560, (H - top) / 670))
-    : Math.min(W / 1070, H / 823);
-  tx = mobile
-    ? W / 2 - 798 * z
-    : Math.min(W - 92 - 1230 * z, Math.max(W / 2 - 760 * z, 430 - 461 * z));
-  ty = top + (H - top) / 2 - (mobile ? 574 : 492) * z;
+  const top = mapTop();
+  z = Math.min(W / (W < 650 ? 600 : 1060), (H - top) / 820);
+  tx = W / 2 - (W < 650 ? 824 : 780) * z;
+  ty = top + (H - top) / 2 - 509 * z;
   draw();
 }
 function resize() {
@@ -326,21 +324,15 @@ function resize() {
   else if (dest) fit([dest.p], 6);
   else home();
 }
-function zoom(
-  f,
-  p = [
-    W / 2,
-    W <= 640 ? (H + $("main").getBoundingClientRect().bottom) / 2 : H / 2,
-  ],
-) {
+function zoom(f, p = [W / 2, (H + mapTop()) / 2]) {
   const q = world(p);
-  z = Math.min(18, Math.max(0.35, z * f));
+  z = Math.min(18, Math.max(Math.min(0.35, (H - mapTop()) / 850), z * f));
   tx = p[0] - q[0] * z;
   ty = p[1] - q[1] * z;
   draw();
 }
 function overview() {
-  const top = W <= 640 ? $("main").getBoundingClientRect().bottom + 35 : 36;
+  const top = mapTop() + 30;
   z = Math.min((W - 40) / 950, (H - top - 60) / 820);
   tx = W / 2 - 775 * z;
   ty = top + (H - top - 60) / 2 - 545 * z;
@@ -404,7 +396,12 @@ canvas.onpointerup = (e) => {
     return;
   }
   if (nearest.n === 1) select(villas.get(String(nearest.id)));
-  else suggest([...villas.values()].filter((v) => v.id === nearest.id));
+  else {
+    reset();
+    number.value = "";
+    history.replaceState(null, "", location.pathname);
+    suggest([...villas.values()].filter((v) => v.id === nearest.id));
+  }
 };
 function reset() {
   stopGPS();
@@ -427,7 +424,7 @@ function select(v) {
     v.lot +
     " · Unit " +
     (v.number % 100) +
-    (v.n > 1 ? " · Shared marker " + v.id + "–" + (v.id + v.n - 1) : "");
+    (v.n > 1 ? " · " + v.id + "–" + (v.id + v.n - 1) : "");
   $("#go").hidden = false;
   fit([v.p], 7);
   history.replaceState(null, "", "?villa=" + v.number);
@@ -435,9 +432,10 @@ function select(v) {
 function suggest(list) {
   matches.replaceChildren();
   matches.hidden = false;
+  matches.scrollTop = 0;
   for (const v of list) {
     const btn = document.createElement("button");
-    btn.innerHTML = "Villa " + v.number + "<small>Lot " + v.lot + " ↗</small>";
+    btn.innerHTML = "Villa " + v.number + "<small>Lot " + v.lot + "</small>";
     btn.onclick = () => select(v);
     matches.append(btn);
   }
@@ -460,6 +458,26 @@ number.oninput = () => {
   if (!number.value) home();
 };
 number.onfocus = () => number.select();
+number.onkeydown = (e) => {
+  if (e.key === "ArrowDown" && !matches.hidden) {
+    e.preventDefault();
+    matches.firstElementChild?.focus();
+  }
+};
+matches.onkeydown = (e) => {
+  if (e.key === "Escape") {
+    matches.hidden = true;
+    number.focus();
+  }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const b =
+      e.key === "ArrowDown"
+        ? e.target.nextElementSibling
+        : e.target.previousElementSibling || number;
+    b?.focus();
+  }
+};
 $("form").onsubmit = (e) => {
   e.preventDefault();
   const v = villas.get(String(+number.value));
@@ -474,6 +492,7 @@ $("#clear").onclick = () => {
   number.value = "";
   search();
   home();
+  number.focus();
 };
 function setStart(point, refit = true) {
   picking = false;
@@ -486,7 +505,7 @@ function setStart(point, refit = true) {
       ? "About " +
         (length >= 1000 ? (length / 1000).toFixed(1) + " km" : length + " m")
       : "At destination") +
-    "</b> · Follow the blue line. Dots show approximate access. Follow signs on site.";
+    "</b> Dotted sections are approximate.";
   if (refit) fit([start.p, ...trip.path, dest.p]);
   else draw();
 }
@@ -504,7 +523,7 @@ function gps() {
     stopGPS();
     me = null;
     trip = start = null;
-    status.textContent = msg + (dest ? " Choose a starting point above." : "");
+    status.textContent = msg + (dest ? " Select another start." : "");
     draw();
   };
   if (!navigator.geolocation) return fail("GPS unavailable.");
@@ -540,17 +559,19 @@ function choose() {
     overview();
   } else if (from.value === "gps") gps();
   else if (!other.hidden) {
-    status.textContent = "Enter the villa you’re leaving from.";
+    status.textContent = "";
     other.value = "";
     other.focus();
   } else setStart({ p: places[+from.value].slice(1, 3) });
 }
 other.oninput = () => {
   const v = villas.get(String(+other.value));
-  if (v) setStart(v);
-  else {
+  if (v) {
+    other.blur();
+    setStart(v);
+  } else {
     trip = start = null;
-    status.textContent = "Enter a mapped starting villa.";
+    status.textContent = "Check the starting villa number.";
     draw();
   }
 };
