@@ -1,0 +1,298 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    16px Arial,
+    sans-serif;
+  color: #123f39;
+  --paper: #fffefa;
+  --teal: #07695f;
+  --shadow: 0 4px 18px #14383524, 0 1px 3px #1438351c;
+  --gap: 24px;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #cee5c6;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+main,
+dialog,
+nav > button,
+nav div {
+  background: var(--paper);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+main {
+  position: fixed;
+  top: var(--gap);
+  left: var(--gap);
+  width: 354px;
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 20px;
+}
+header,
+form,
+.row,
+button,
+i {
+  display: flex;
+  align-items: center;
+}
+header {
+  gap: 11px;
+  margin-bottom: 19px;
+}
+.mark {
+  width: 48px;
+  height: 48px;
+  fill: none;
+}
+h1 {
+  font:
+    bold 31px/1 Georgia,
+    serif;
+  letter-spacing: -1.25px;
+  margin: 0;
+}
+h1 span {
+  display: block;
+  font: bold 10px/1 Arial;
+  text-transform: uppercase;
+  letter-spacing: 2.7px;
+  margin: 6px 0 0 2px;
+  color: var(--teal);
+}
+button {
+  cursor: pointer;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font: inherit;
+  flex-shrink: 0;
+}
+button:hover {
+  background: #e5f2e9;
+}
+button:active {
+  transform: scale(0.95);
+}
+button svg,
+i svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#info,
+#clear,
+dialog button {
+  margin-left: auto;
+  color: #52746f;
+}
+form,
+select,
+#other {
+  border: 1px solid #c5d3ce;
+  background: #f7f9f6;
+  padding: 5px;
+  border-radius: 13px;
+  color: #57716b;
+}
+form:focus-within {
+  border-color: #08776d;
+}
+form i {
+  margin: 0 9px;
+}
+input,
+select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  color: #163f37;
+  border: 0;
+  background: none;
+}
+#number {
+  outline: 0;
+}
+input::placeholder {
+  color: #657974;
+}
+form button,
+.primary {
+  background: var(--teal);
+  color: white;
+}
+form button:hover,
+.primary:hover {
+  background: #11564c;
+}
+#matches {
+  max-height: 34dvh;
+  overflow: auto;
+}
+#matches button {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 10px;
+  height: 46px;
+}
+.row {
+  margin: 16px 0 12px;
+}
+h2 {
+  margin: 0 0 4px;
+  font-size: 21px;
+}
+small,
+#status,
+label {
+  color: #506964;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.primary {
+  width: 100%;
+  font-weight: bold;
+  gap: 10px;
+  height: 46px;
+}
+#status:not(:empty) {
+  margin-top: 12px;
+}
+#status b {
+  color: #155ab8;
+}
+select,
+#other {
+  padding: 10px;
+  margin-top: 5px;
+  color: #123f39;
+}
+nav {
+  position: fixed;
+  right: var(--gap);
+  bottom: 52px;
+  display: grid;
+  gap: 10px;
+}
+nav button {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+nav div {
+  border-radius: 13px;
+}
+nav div button + button {
+  border-top: 1px solid #dae5df;
+}
+footer {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  font-size: 11px;
+  background: #fffc;
+  padding: 5px 10px;
+  border-radius: 7px 0 0;
+}
+a {
+  color: inherit;
+}
+footer a {
+  text-decoration: none;
+}
+dialog {
+  color: inherit;
+  border: 0;
+  width: min(420px, 91vw);
+  line-height: 1.5;
+  padding: 26px;
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #163d3670;
+}
+dialog button {
+  float: right;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 640px), (max-height: 540px) {
+  :root {
+    --gap: 12px;
+  }
+  main {
+    width: min(354px, 100% - 24px);
+    padding: 14px 16px;
+    border-radius: 17px;
+  }
+  header {
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .mark {
+    width: 41px;
+    height: 41px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  h1 span {
+    font-size: 9px;
+    margin-top: 4px;
+  }
+  nav {
+    bottom: 37px;
+    gap: 8px;
+  }
+  nav button {
+    width: 43px;
+    height: 43px;
+  }
+  .row {
+    margin: 12px 0 7px;
+  }
+  #status:not(:empty) {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 640px) {
+  main {
+    width: calc(100% - 24px);
+  }
+}
+@media (max-width: 640px) {
+  nav,
+  nav div {
+    display: flex;
+  }
+  nav div button + button {
+    border-left: 1px solid #dae5df;
+    border-top: 0;
+  }
+}

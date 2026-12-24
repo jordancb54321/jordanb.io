@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fafaf5" />
+    <title>San Lameer • Villa Finder</title>
+    <link rel="stylesheet" href="/map/style.css" />
+    <script type="module" src="/map/app.js"></script>
+  </head>
+  <body>
+    <canvas
+      aria-label="Interactive San Lameer estate map. Use the villa search or tap a building."
+    ></canvas>
+    <main>
+      <header>
+        <svg class="mark" viewBox="0 0 54 54" aria-hidden="true">
+          <circle cx="27" cy="26" r="22" fill="#ffab62" />
+          <path fill="#fffef9" d="M3 30Q14 25 27 30T51 30V52H3Z" />
+          <path
+            stroke="#08776d"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M4 32Q14 28 27 32T50 32M7 39Q15 35 27 39T47 39M14 46Q20 44 27 46T40 46"
+          />
+          <path
+            fill="#134e46"
+            d="M26 31Q27 23 21 16Q16 16 13 24Q11 17 18 14Q13 13 8 16Q10 10 19 11Q14 7 12 7Q19 5 22 11Q26 3 33 7Q27 8 25 13Q34 10 37 18Q30 14 24 16Q33 20 29 26Q28 20 24 19Q30 25 30 32Z"
+          />
+        </svg>
+        <h1>San Lameer<span>Villa finder</span></h1>
+        <button
+          id="info"
+          title="Map information"
+          aria-label="Map information"
+          data-icon="info"
+        ></button>
+      </header>
+      <form>
+        <i data-icon="search"></i>
+        <input
+          type="search"
+          id="number"
+          inputmode="numeric"
+          enterkeyhint="search"
+          aria-label="Villa number"
+          placeholder="Enter villa number"
+          maxlength="6"
+          autocomplete="off"
+        />
+        <button aria-label="Find villa" data-icon="arrow"></button>
+      </form>
+      <section id="matches" hidden></section>
+      <section id="result" hidden>
+        <div class="row">
+          <div>
+            <h2 id="name"></h2>
+            <small id="lot"></small>
+          </div>
+          <button
+            aria-label="Clear destination"
+            id="clear"
+            data-icon="close"
+          ></button>
+        </div>
+        <button id="go" class="primary">
+          <i data-icon="directions"></i>Get directions
+        </button>
+        <div id="choices" hidden>
+          <label for="from">Starting point</label>
+          <select id="from">
+            <option value="gps">My location</option>
+            <option value="tap">Choose on map</option>
+            <option value="villa">Another villa</option>
+          </select>
+          <input
+            id="other"
+            hidden
+            placeholder="Starting villa number"
+            aria-label="Starting villa number"
+            inputmode="numeric"
+            maxlength="6"
+          />
+        </div>
+      </section>
+      <div id="status" role="status">Loading estate map…</div>
+    </main>
+    <nav aria-label="Map controls">
+      <button
+        id="gps"
+        data-icon="gps"
+        title="My location"
+        aria-label="My location"
+      ></button>
+      <button
+        id="home"
+        data-icon="fit"
+        title="Show estate"
+        aria-label="Show estate"
+      ></button>
+      <div>
+        <button id="plus" data-icon="plus" aria-label="Zoom in"></button
+        ><button id="minus" data-icon="minus" aria-label="Zoom out"></button>
+      </div>
+    </nav>
+    <footer>
+      <a
+        href="https://www.sanlameer.co.za/wp-content/uploads/2025/10/SAN-LAMEER-MAP-PDF.pdf#page=2"
+        target="_blank"
+        rel="noopener"
+        >Estate map ↗</a
+      >
+      ·
+      <a href="https://www.openstreetmap.org/copyright"
+        >© OpenStreetMap contributors</a
+      >
+    </footer>
+    <dialog>
+      <button aria-label="Close" data-icon="close"></button>
+      <h2>Using the map</h2>
+      <p>
+        Search a villa number like <b>2601</b> or tap a building. Zoom in for
+        unit numbers. The first digits identify the lot, the last two identify
+        the unit.
+      </p>
+      <p>
+        Choose Get directions to use GPS, a landmark, another villa or a point
+        on the map. Your location stays on this device.
+      </p>
+      <p>
+        Follow the blue line along estate roads. Dotted ends show the gap to the
+        nearest mapped access point. Use marked paths and signs for those
+        sections. Some villas share a building marker.
+      </p>
+      <p>
+        This independent guide uses the
+        <a href="https://www.sanlameer.co.za/estate/explore-the-estate/"
+          >San Lameer estate diagram</a
+        >
+        and
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> road
+        references. Locations and distances are approximate.
+      </p>
+    </dialog>
+  </body>
+</html>
